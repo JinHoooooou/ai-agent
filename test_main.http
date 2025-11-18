@@ -1,0 +1,42 @@
+# Test your FastAPI endpoints
+
+GET http://127.0.0.1:8000/
+Accept: application/json
+
+###
+
+GET http://127.0.0.1:8000/hello/User
+Accept: application/json
+
+###
+
+GET http://127.0.0.1:8000/api/ping
+Accept: application/json
+
+### Echo API 테스트
+
+POST http://127.0.0.1:8000/api/echo
+Content-Type: application/json
+Accept: application/json
+
+{
+  "message": "안녕 FastAPI!"
+}
+
+### 로컬 LLM AI Chat 테스트
+POST http://127.0.0.1:8000/api/ai/local-chat
+Content-Type: application/json
+Accept: application/json
+
+{
+  "question": "FastAPI와 Spring Boot의 차이를 설명해줘."
+}
+
+### 로컬 LLM AI Chat Stream 테스트
+POST http://127.0.0.1:8000/api/ai/local-chat/stream
+Content-Type: application/json
+Accept: application/json
+
+{
+  "question": "FastAPI와 Spring Boot의 차이를 설명해줘."
+}
