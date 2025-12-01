@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -11,6 +13,20 @@ class ChatResponse(BaseModel):
 
 class AiChatRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
+    session_id: str = Field(
+        "default",
+        min_length=1,
+        max_length=100,
+        description="대화 세션 ID (같은 ID면 히스토리 공유)",
+    )
+    is_first: bool = Field(
+        False,
+        description="이 세션의 첫 대화인지 여부 (제목 생성용 플래그)",
+    )
+    user_id: Optional[str] = Field(
+        None,
+        description="선택: 사용자 ID (audit 용)",
+    )
 
 
 class AiChatResponse(BaseModel):

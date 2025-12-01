@@ -5,7 +5,7 @@ Accept: application/json
 
 ###
 
-GET http://127.0.0.1:8000/hello/User
+GET http://127.0.0.1:8000/api/hello/User
 Accept: application/json
 
 ###
@@ -29,7 +29,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "question": "FastAPI와 Spring Boot의 차이를 설명해줘."
+  "question": "FastAPI와 Spring Boot의 차이를 설명해줘.",
+  "session_id": "session-1"
 }
 
 ### 로컬 LLM AI Chat Stream 테스트
@@ -38,5 +39,29 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "question": "FastAPI와 Spring Boot의 차이를 설명해줘."
+  "question": "FastAPI와 Spring Boot의 차이를 설명해줘.",
+  "session_id": "session-2"
+}
+
+### Gemini Chat 테스트
+POST http://127.0.0.1:8000/api/ai/gemini-chat
+Content-Type: application/json
+Accept: application/json
+
+{
+  "question": "FastAPI와 Spring Boot의 차이를 한국어로 요약해줘.",
+  "session_id": "gemini-session-1"
+}
+
+
+### Gemini Chat Stream 테스트
+POST http://127.0.0.1:8000/api/ai/gemini-chat/stream
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+  "question": "FastAPI와 Spring Boot의 차이를 한국어로 요약해줘.",
+  "session_id": "gemini-stream-session-2",
+  "is_first": true,
+  "user_id": "tester-001"
 }
