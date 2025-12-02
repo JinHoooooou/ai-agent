@@ -2,8 +2,8 @@ from typing import List, Dict
 
 from google import genai
 
-from core.chat_repository import get_history, add_message
 from core.config import GEMINI_API_KEY, GEMINI_MODEL
+from core.repository.chat_repository import get_history, add_message
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
@@ -31,13 +31,22 @@ async def build_messages(question: str, session_id: str) -> List[Dict[str, str]]
     return messages
 
 
+def to_gemini_role(role: str) -> str:
+    """
+    내부 DB 저장시에는 role을 "user" or "assistant"로 저장하지만, gemini는 "user", "model"만 허용
+    따라서 "assistant" -> "model"로 변환해야함
+    그 외에는 우선 "user"로 리턴
+    """
+    return "model" if role == "assistant" else "user"
+
+
 # 단순 텍스트 메시지 ask
 async def ask_gemini(question: str, session_id: str) -> str:
     messages = await build_messages(question, session_id)
 
     contents = [
         {
-            "role": m["role"],
+            "role": to_gemini_role(m["role"]),
             "parts": [
                 {
                     "text": m["content"]
@@ -58,13 +67,14 @@ async def ask_gemini(question: str, session_id: str) -> str:
 
     return answer
 
+
 # 스트리밍 방식
-async def stream_gemini(question:str, session_id: str):
+async def stream_gemini(question: str, session_id: str):
     messages = await build_messages(question, session_id)
 
     contents = [
         {
-            "role": m["role"],
+            "role": to_gemini_role(m["role"]),
             "parts": [
                 {
                     "text": m["content"]
@@ -77,8 +87,8 @@ async def stream_gemini(question:str, session_id: str):
     full_answer = ""
 
     for chunk in client.models.generate_content_stream(
-        model=GEMINI_MODEL,
-        contents=contents
+            model=GEMINI_MODEL,
+            contents=contents
     ):
         text = getattr(chunk, "text", "") or ""
         if not text:

@@ -2,7 +2,8 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
-from api.hello import router as hello_router
+
+from api.ai_chat import router as ai_chat_router
 from core.db import init_db
 
 
@@ -14,7 +15,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-app.include_router(hello_router)
+app.include_router(ai_chat_router)
 
 
 @app.get("/")

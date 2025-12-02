@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Literal
 
 from pydantic import BaseModel, Field
 
@@ -26,6 +26,10 @@ class AiChatRequest(BaseModel):
     user_id: Optional[str] = Field(
         None,
         description="선택: 사용자 ID (audit 용)",
+    )
+    provider: Literal["ollama", "gemini"] = Field(
+        "gemini",
+        description="사용할 LLM Provider"
     )
 
 

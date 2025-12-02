@@ -1,67 +1,72 @@
 # Test your FastAPI endpoints
 
+### 1. 기본 Health 체크
 GET http://127.0.0.1:8000/
 Accept: application/json
 
-###
-
-GET http://127.0.0.1:8000/api/hello/User
-Accept: application/json
-
-###
-
-GET http://127.0.0.1:8000/api/ping
-Accept: application/json
-
-### Echo API 테스트
-
-POST http://127.0.0.1:8000/api/echo
+### 2. Gemini 단일 Chat (첫 질문, is_first = true)
+POST http://127.0.0.1:8000/api/ai/chat
 Content-Type: application/json
 Accept: application/json
 
 {
-  "message": "안녕 FastAPI!"
+  "question": "FastAPI로 간단한 REST API 서버를 만드는 방법을 설명해줘",
+  "session_id": "chat-session-1",
+  "is_first": "true",
+  "user_id": "tester-001",
+  "provider": "gemini"
 }
 
-### 로컬 LLM AI Chat 테스트
-POST http://127.0.0.1:8000/api/ai/local-chat
+### 3. Gemini 후속 Chat (같은 세션, is_first = false)  (2번 테스트 이후 이어서 대화하려면 여기 question 내용 수정)
+POST http://127.0.0.1:8000/api/ai/chat
 Content-Type: application/json
 Accept: application/json
 
 {
-  "question": "FastAPI와 Spring Boot의 차이를 설명해줘.",
-  "session_id": "session-1"
+  "question": "방금 설명한 내용을 한 줄로 요약해줘.",
+  "session_id": "chat-session-1",
+  "is_first": "false",
+  "user_id": "tester-001",
+  "provider": "gemini"
 }
 
-### 로컬 LLM AI Chat Stream 테스트
-POST http://127.0.0.1:8000/api/ai/local-chat/stream
+### 4. Gemini 다른 세션에서 첫 질문 (세션 분리 확인용)
+POST http://127.0.0.1:8000/api/ai/chat
 Content-Type: application/json
 Accept: application/json
 
 {
-  "question": "FastAPI와 Spring Boot의 차이를 설명해줘.",
-  "session_id": "session-2"
+  "question": "너는 누구니? 나랑 대화한 적이 있니?",
+  "session_id": "chat-session-2",
+  "is_first": "true",
+  "user_id": "tester-002",
+  "provider": "gemini"
 }
 
-### Gemini Chat 테스트
-POST http://127.0.0.1:8000/api/ai/gemini-chat
-Content-Type: application/json
-Accept: application/json
+////////////////////////////////
 
-{
-  "question": "FastAPI와 Spring Boot의 차이를 한국어로 요약해줘.",
-  "session_id": "gemini-session-1"
-}
-
-
-### Gemini Chat Stream 테스트
-POST http://127.0.0.1:8000/api/ai/gemini-chat/stream
+### 5. Gemini Chat Stream (첫 질문, is_first = true, 세션 제목 생성 트리거)
+POST http://127.0.0.1:8000/api/ai/chat/stream
 Content-Type: application/json
 Accept: text/event-stream
 
 {
-  "question": "FastAPI와 Spring Boot의 차이를 한국어로 요약해줘.",
-  "session_id": "gemini-stream-session-2",
+  "question": "FastAPI와 Gemini를 이용해서 AI 백엔드 서버를 설계하는 방법을 알려줘.",
+  "session_id": "stream-session-1",
   "is_first": true,
-  "user_id": "tester-001"
+  "user_id": "tester-003",
+  "provider": "gemini"
+}
+
+### 6. Gemini Chat Stream 후속 질문 (같은 세션, is_first = false, 세션 제목 생성 트리거)
+POST http://127.0.0.1:8000/api/ai/chat/stream
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+  "question": "조금 더 실무적인 예시를 들어서 설계 과정을 설명해줘",
+  "session_id": "stream-session-1",
+  "is_first": false,
+  "user_id": "tester-003",
+  "provider": "gemini"
 }

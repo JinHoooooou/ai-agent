@@ -1,8 +1,8 @@
-from typing import List, Dict, Optional
-from sqlalchemy import select, delete
+from typing import Optional
+
+from sqlalchemy import select
 
 from core.db import AsyncSessionLocal
-from models.chat_history import ChatHistory
 from models.chat_session import ChatSession
 
 
