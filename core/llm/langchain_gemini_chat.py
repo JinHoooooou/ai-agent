@@ -2,6 +2,7 @@ from typing import Dict, AsyncGenerator
 
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables import RunnableWithMessageHistory
 from langchain_google_genai import ChatGoogleGenerativeAI
 from starlette.concurrency import run_in_threadpool
 
@@ -34,62 +35,39 @@ prompt = ChatPromptTemplate.from_messages(
 
 chain = prompt | llm
 
+app = RunnableWithMessageHistory(
+    chain,
+    get_session_history,
+    input_messages_key="input",
+    history_messages_key="history"
+)
+
 
 async def ask_langchain_gemini(question: str, session_id: str) -> str:
     """
     FastAPI 엔드포인트에서 호출할 LangChain 기반 Gemini 챗 함수
     """
-    history = get_session_history(session_id)
     inputs = {
-        "history": history.messages,
         "input": question,
     }
 
-    result = await run_in_threadpool(chain.invoke, inputs)
+    result = await run_in_threadpool(app.invoke, inputs, {"configurable": {"session_id": session_id}}, )
 
-    try:
-        answer_text = result.content
-    except AttributeError:
-        answer_text = str(result)
-
-    history.add_user_message(question)
-    history.add_ai_message(answer_text)
-
-    return answer_text
+    return getattr(result, "content", str(result))
 
 
 async def stream_langchain_gemini(question: str, session_id: str) -> AsyncGenerator[str, None]:
     """
     LangChain 그래프에서 나온 테스트를 한 chunk씩 yield
     """
-    history = get_session_history(session_id)
     inputs = {
-        "history": history.messages,
         "input": question,
     }
 
-    full_answer = ""
-
-    async for chunk in chain.astream(inputs):
+    async for chunk in app.astream(inputs, {"configurable": {"session_id": session_id}}, ):
         text = getattr(chunk, "content", None)
-
-        if text is None:
-            if isinstance(chunk, dict):
-                text = (
-                        str(chunk.get("content"))
-                        or str(chunk.get("answer"))
-                        or ""
-                )
-            else:
-                text = str(chunk)
 
         if not text:
             continue
 
-        full_answer += text
-
         yield text
-
-    if full_answer:
-        history.add_user_message(question)
-        history.add_ai_message(full_answer)
