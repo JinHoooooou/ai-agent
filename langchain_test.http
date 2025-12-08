@@ -24,3 +24,16 @@ Accept: text/event-stream
   "user_id": "langchain-tester-002",
   "provider": "gemini"
 }
+
+### Langchain RAG Chat (Stream)
+POST http://127.0.0.1:8000/api/ai/langchain-rag/stream
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+  "question": "backend_tips.md 문서 전체를 요약해줘",
+  "session_id": "langchain-stream-rag-session-2",
+  "is_first": true,
+  "user_id": "langchain-tester-004",
+  "provider": "gemini"
+}
