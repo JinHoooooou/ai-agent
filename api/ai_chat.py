@@ -10,10 +10,22 @@ from core.llm.langchain_rag_chat import stream_langchain_rag
 from core.llm.llm_service import ask_llm, stream_llm
 from core.llm.title_service import summarize_title_to_15_chars
 from core.repository.chat_session_repository import update_chat_session_title
-from core.streaming import wrap_sse_stream
+from core.streaming import wrap_sse_stream, wrap_json_sse_stream
+from core.workflow.gemini_workflow import generate_gemini_rag_stream_internal
 from models.chat import AiChatResponse, AiChatRequest
 
 router = APIRouter(prefix="/api")
+
+async def create_gemini_rag_sse_generator(req: AiChatRequest):
+    """
+    temp.py의 create_sse_generator를 단순화한 Gemini RAG 전용 버전.
+    내부적으로 generate_gemini_rag_stream_internal을 호출하고,
+    JSON 이벤트를 그대로 SSE로 내보냄.
+    """
+    async for event in generate_gemini_rag_stream_internal(req):
+        # text 이벤트는 그대로 내보내고,
+        # 필요하다면 여기에서 response_type=text/image 같은 필드를 추가할 수 있음
+        yield event
 
 
 @router.post("/ai/chat", response_model=AiChatResponse)
@@ -121,5 +133,23 @@ async def ai_langchain_rag_stream(req: AiChatRequest):
 
     return StreamingResponse(
         wrap_sse_stream(text_stream()),
+        media_type="text/event-stream",
+    )
+
+@router.post("/ai/langchain-rag/stream-v2")
+async def ai_langchain_rag_stream_v2(req: AiChatRequest):
+    """
+    RAG + LangChain + Gemini + JSON SSE 버전.
+    - 내부에는 generate_gemini_rag_stream_internal + wrap_json_sse_stream 사용
+    - 응답 형식: data: {"type": "...", ...}
+    """
+    if req.provider != "gemini":
+        raise HTTPException(
+            status_code=400,
+            detail="LangChain RAG endpoint only supports provider='gemini'",
+        )
+
+    return StreamingResponse(
+        wrap_json_sse_stream(create_gemini_rag_sse_generator(req)),
         media_type="text/event-stream",
     )
