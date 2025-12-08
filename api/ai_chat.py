@@ -1,9 +1,11 @@
 import asyncio
 from datetime import datetime, timezone
+from http.server import HTTPServer
 
 from fastapi import APIRouter, HTTPException
 from starlette.responses import StreamingResponse
 
+from core.llm.langchain_gemini_chat import ask_langchain_gemini, stream_langchain_gemini
 from core.llm.llm_service import ask_llm, stream_llm
 from core.llm.title_service import summarize_title_to_15_chars
 from core.repository.chat_session_repository import update_chat_session_title
@@ -40,6 +42,48 @@ async def ai_chat_stream(req: AiChatRequest):
 
     async def text_stream():
         async for chunk in stream_llm(req.provider, req.question, req.session_id):
+            yield chunk
+
+    return StreamingResponse(wrap_sse_stream(text_stream()), media_type="text/event-stream")
+
+
+@router.post("/ai/langchain-chat", response_model=AiChatResponse)
+async def ai_langchain_chat(req: AiChatRequest) -> AiChatResponse:
+    if req.provider != "gemini":
+        raise HTTPException(
+            status_code=400,
+            detail="LangChain endpoint only supports provider='gemini'"
+        )
+
+    try:
+        answer = await ask_langchain_gemini(req.question, req.session_id)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"LangChain chat error: {e}")
+
+    return AiChatResponse(answer=answer)
+
+
+@router.post("/ai/langchain-chat/stream")
+async def ai_langchain_chat_stream(req: AiChatRequest):
+    if req.provider != "gemini":
+        raise HTTPException(
+            status_code=400,
+            detail="LangChain stream endpoint only supports provider='gemini'"
+        )
+
+    if req.is_first:
+        async def update_title_async():
+            try:
+                title = await summarize_title_to_15_chars(req.question)
+                if title:
+                    await update_chat_session_title(req.session_id, title)
+            except Exception as e:
+                print(f"[langchain_title_async] error: {e}")
+
+        asyncio.create_task(update_title_async())
+
+    async def text_stream():
+        async for chunk in stream_langchain_gemini(req.question, req.session_id):
             yield chunk
 
     return StreamingResponse(wrap_sse_stream(text_stream()), media_type="text/event-stream")

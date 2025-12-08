@@ -1,0 +1,26 @@
+# Test your FastAPI endpoints
+
+### Langchain Chat (non-stream)
+POST http://127.0.0.1:8000/api/ai/langchain-chat
+Content-Type: application/json
+
+{
+  "question": "나는 자바 스프링 부트 백엔드 개발자인데, 파이썬 + FastAPI + LLM 공부 로드맵 2주짜리로 짜줘.",
+  "session_id": "session-langchain-1",
+  "is_first": true,
+  "user_id": "langchain-tester-001",
+  "provider": "gemini"
+}
+
+### Langchain Chat (Stream)
+POST http://127.0.0.1:8000/api/ai/langchain-chat/stream
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+  "question": "나는 자바 스프링 부트 백엔드 개발자인데, 파이썬 + FastAPI + LLM 공부 로드맵 2주짜리로 짜줘.",
+  "session_id": "langchain-stream-session-1",
+  "is_first": true,
+  "user_id": "langchain-tester-002",
+  "provider": "gemini"
+}
