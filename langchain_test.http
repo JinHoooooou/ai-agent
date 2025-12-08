@@ -18,9 +18,9 @@ Content-Type: application/json
 Accept: text/event-stream
 
 {
-  "question": "나는 자바 스프링 부트 백엔드 개발자인데, 파이썬 + FastAPI + LLM 공부 로드맵 2주짜리로 짜줘.",
+  "question": "내가 너와 나눈 대화를 요약해줘",
   "session_id": "langchain-stream-session-1",
-  "is_first": true,
+  "is_first": false,
   "user_id": "langchain-tester-002",
   "provider": "gemini"
 }
